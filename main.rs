@@ -4,6 +4,7 @@
 include!("bridge.rs");
 include!("geo.rs");
 
+mod hidhide;
 mod home_view;
 mod theme;
 
@@ -647,6 +648,7 @@ fn main() {
         let (w, h) = saved_window_size().unwrap_or((1020., 680.));
         let bounds = Bounds::centered(None, size(px(w.max(880.)), px(h.max(590.))), cx);
         // "Run at startup" passes --minimized: start hidden, but only if the tray is on.
+        std::thread::spawn(hidhide::restore_if_idle);
         let start_hidden = std::env::args().any(|a| a == "--minimized") && load_config().to_tray;
         let options = WindowOptions {
             show: !start_hidden,

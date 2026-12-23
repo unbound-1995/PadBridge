@@ -140,14 +140,14 @@ fn build_tray_icon() -> Option<(
 )> {
     use tray_icon::menu::{Menu, MenuItem};
     let menu = Menu::new();
-    let show_item = MenuItem::new("Open PS4 to Xbox", true, None);
+    let show_item = MenuItem::new("Open PadBridge", true, None);
     let quit_item = MenuItem::new("Quit", true, None);
     let _ = menu.append(&show_item);
     let _ = menu.append(&quit_item);
     let pixels = include_bytes!("tray.rgba").to_vec();
     let icon = tray_icon::Icon::from_rgba(pixels, 32, 32).ok()?;
     let tray = tray_icon::TrayIconBuilder::new()
-        .with_tooltip("PS4 to Xbox — running in background")
+        .with_tooltip("PadBridge — running in background")
         .with_icon(icon)
         .with_menu(Box::new(menu))
         .build()

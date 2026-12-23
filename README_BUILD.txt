@@ -1,4 +1,4 @@
-PS4 to Xbox
+PadBridge: use your PS4 controller as an Xbox controller
 
 Requirements: Windows, the ViGEmBus driver, and Rust to build.
 Optional: HidHide, if a game sees both controllers (double input).

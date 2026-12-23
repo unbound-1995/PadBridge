@@ -14,7 +14,7 @@ use std::{
 };
 use vigem_client::{Client, TargetId, XButtons, XGamepad, Xbox360Wired};
 
-pub const APP: &str = "PS4 to Xbox";
+pub const APP: &str = "PadBridge";
 const SONY_VID: u16 = 0x054C;
 const DS4_PIDS: [u16; 3] = [0x05C4, 0x09CC, 0x0BA0];
 pub const MAX_DEADZONE: u8 = 40;
@@ -80,6 +80,7 @@ pub struct Config {
     auto_start: bool,
     run_at_startup: bool,
     to_tray: bool,
+    hide_controller: bool,
     light_mode: LightMode,
     light_color: [u8; 3],
     light_color2: [u8; 3],
@@ -223,6 +224,7 @@ impl Default for Config {
             auto_start: true,
             run_at_startup: false,
             to_tray: true,
+            hide_controller: false,
             light_mode: LightMode::Stock,
             light_color: [0, 110, 255],
             light_color2: [255, 40, 200],
@@ -311,6 +313,7 @@ impl Bridge {
         let mut loaded = load_profile(name)?;
         loaded.active_profile = sanitize_profile_name(name).unwrap_or_else(|| "Default".into());
         if let Ok(mut c) = self.cfg.write() {
+            loaded.hide_controller = c.hide_controller;
             *c = loaded.clone();
             self.cfg_version.fetch_add(1, Ordering::Release);
         }
@@ -351,6 +354,8 @@ impl Bridge {
 }
 impl Drop for Bridge { fn drop(&mut self) { self.stop(); } }
 
+pub static OTHER_VIRTUAL: AtomicBool = AtomicBool::new(false);
+
 fn bridge_worker(cfg: Arc<RwLock<Config>>, cfg_version: Arc<AtomicU64>, latest: Arc<RwLock<PadState>>, status: Arc<RwLock<Status>>, running: Arc<AtomicBool>) {
     let fail = |msg: String| { set_status(&status, Status::Fault(msg)); running.store(false, Ordering::Release); };
     let client = match Client::connect() {
@@ -382,6 +387,8 @@ fn bridge_worker(cfg: Arc<RwLock<Config>>, cfg_version: Arc<AtomicU64>, latest: 
     let mut delay_us = 0u32;
     let mut last_report = Instant::now();
     let mut released = false;
+    let mut warned_low = false;
+    let mut flash_until = Instant::now();
     let mut settings_ver = u64::MAX;
     let mut settings = Config::default();
     let mut cached_btn_bits = [0u16; 16];
@@ -419,6 +426,9 @@ fn bridge_worker(cfg: Arc<RwLock<Config>>, cfg_version: Arc<AtomicU64>, latest: 
                         tx
                     });
                     device = Some(dev);
+                    if cfg.read().is_ok_and(|c| c.hide_controller) { hidhide::engage(); }
+                    let other = api.device_list().any(|d| d.product_string().is_some_and(|n| n.to_ascii_uppercase().contains("VIIPER")));
+                    OTHER_VIRTUAL.store(other, Ordering::Release);
                     break;
                 }
             }
@@ -456,7 +466,11 @@ fn bridge_worker(cfg: Arc<RwLock<Config>>, cfg_version: Arc<AtomicU64>, latest: 
         // and zero heap allocations on the 250 Hz hot path.
         let cur_ver = cfg_version.load(Ordering::Acquire);
         if cur_ver != settings_ver {
+            let was_hiding = settings.hide_controller;
             if let Ok(c) = cfg.read() { settings = c.clone(); }
+            if settings.hide_controller != was_hiding {
+                if settings.hide_controller { hidhide::engage(); } else { hidhide::restore(); }
+            }
             for (i, key) in Config::DS4_KEYS.iter().enumerate() {
                 cached_btn_bits[i] = Config::xbox_bit(settings.resolved_target(key));
             }
@@ -466,7 +480,14 @@ fn bridge_worker(cfg: Arc<RwLock<Config>>, cfg_version: Arc<AtomicU64>, latest: 
         // reverts to its own color after some events. Switching back to "Default"
         // sends the standard player-1 blue once, then stops touching the light.
         if light_sent.elapsed() >= Duration::from_millis(40) {
-            let want = light_color(&settings, now_secs());
+            // Low battery: blink the light bar red for 5 s, once per discharge.
+            let low = !raw.charging && raw.battery.is_some_and(|b| b <= 15);
+            if low && !warned_low { warned_low = true; flash_until = Instant::now() + Duration::from_secs(5); }
+            if raw.charging || raw.battery.is_some_and(|b| b >= 30) { warned_low = false; }
+            let want = match flash_until.checked_duration_since(Instant::now()) {
+                Some(left) => Some(if left.as_millis() / 400 % 2 == 0 { [255, 0, 0] } else { [0, 0, 0] }),
+                None => light_color(&settings, now_secs()),
+            };
             let send = match (want, light_controlling) { (Some(c), _) => Some(c), (None, true) => Some([0, 0, 64]), _ => None };
             if let Some(rgb) = send {
                 if light_last != Some(rgb) || light_sent.elapsed() >= Duration::from_millis(1500) {
@@ -517,6 +538,7 @@ fn bridge_worker(cfg: Arc<RwLock<Config>>, cfg_version: Arc<AtomicU64>, latest: 
     }
     let _ = target.update(&XGamepad::default());
     let _ = target.unplug();
+    hidhide::restore();
     set_status(&status, Status::Stopped);
 }
 fn set_status(status: &RwLock<Status>, value: Status) { if let Ok(mut s) = status.write() { if *s != value { *s = value; } } }
@@ -773,6 +795,7 @@ pub fn saved_window_size() -> Option<(f32, f32)> {
 
 /// Waits (briefly) for pending writes; call before the app exits.
 pub fn flush_config_writes() {
+    hidhide::restore();
     if let Some((w, h)) = WINDOW_SIZE.lock().ok().and_then(|s| *s) {
         let _ = std::fs::write(config_path().with_file_name("window.txt"), format!("{w}x{h}"));
     }

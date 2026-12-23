@@ -3955,7 +3955,7 @@ dependencies = [
 
 [[package]]
 name = "ps4-to-xbox"
-version = "1.0.2"
+version = "1.0.4"
 dependencies = [
  "gpui",
  "gpui_platform",
