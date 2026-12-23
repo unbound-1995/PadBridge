@@ -1,0 +1,36 @@
+[package]
+name = "ps4-to-xbox"
+version = "1.0.2"
+edition = "2021"
+
+[dependencies]
+gpui = "=0.3.0"
+gpui_platform = "=0.3.0"
+hidapi = "2.6"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+winreg = "0.55"
+vigem-client = "0.1.4"
+tray-icon = "0.19.3"
+raw-window-handle = "0.6"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_System_Threading", "Win32_UI_Accessibility"] }
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[[bin]]
+name = "ps4-to-xbox"
+path = "main.rs"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Keeps plain `cargo run` responsive by optimizing the libraries (gpui etc.).
+[profile.dev.package."*"]
+opt-level = 3
