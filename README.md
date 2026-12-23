@@ -1,14 +1,8 @@
 PadBridge: use your PS4 controller as an Xbox controller
 
-Requirements: Windows, the ViGEmBus driver, and Rust to build.
+Requirements: Windows, and the ViGEmBus driver.
 Optional: HidHide, if a game sees both controllers (double input).
 
-Build and run:
-  cargo run --release
-The program is then at target\release\ps4-to-xbox.exe
-
-Options:
-  --minimized   start in the tray (used by "Run at startup")
 
 Code layout:
   main.rs         window, tray behaviour, controller drawing
