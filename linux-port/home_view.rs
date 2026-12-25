@@ -100,6 +100,15 @@ const BUTTON_LABELS: [(u32, &str, &str); 16] = [
     (btn::RIGHT, "Right", "D-Right"),
 ];
 
+#[derive(Clone, PartialEq)]
+enum ManualUpdate {
+    Idle,
+    Checking,
+    UpToDate,
+    Newer(String),
+    Failed,
+}
+
 pub struct HomeView {
     pub theme: Theme,
     pub tab: ActiveTab,
@@ -121,6 +130,8 @@ pub struct HomeView {
     saving_profile: bool,
     update_checked: bool,
     update_url: Option<String>,
+    /// Result of the "Check for updates" button in Settings.
+    manual_update: ManualUpdate,
     /// Controller state at the last real movement, and when that was.
     moved: (PadState, std::time::Instant),
     /// Profile awaiting a second Delete click, and when the first one happened.
@@ -562,6 +573,7 @@ impl HomeView {
             saving_profile: false,
             update_checked: false,
             update_url: None,
+            manual_update: ManualUpdate::Idle,
             moved: (PadState::default(), std::time::Instant::now()),
             confirm_delete: None,
             feedback_seen: None,

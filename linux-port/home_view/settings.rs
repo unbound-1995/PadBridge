@@ -801,7 +801,9 @@ impl HomeView {
                                         false,
                                     ));
                                 },
-                            )),
+                            ))
+                            .child(div().h(px(1.)).bg(t.border_subtle))
+                            .child(self.update_check_row(cx)),
                     ),
             )
     }

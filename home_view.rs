@@ -70,6 +70,15 @@ enum NavIcon {
     Lightbar,
 }
 
+#[derive(Clone, PartialEq)]
+enum ManualUpdate {
+    Idle,
+    Checking,
+    UpToDate,
+    Newer(String),
+    Failed,
+}
+
 const PRESETS: [(&str, [u8; 3]); 8] = [
     ("PS Blue", [0, 112, 255]),
     ("Ice Cyan", [0, 215, 230]),
@@ -121,6 +130,8 @@ pub struct HomeView {
     saving_profile: bool,
     update_checked: bool,
     update_url: Option<String>,
+    /// Result of the "Check for updates" button in Settings.
+    manual_update: ManualUpdate,
     /// Controller state at the last real movement, and when that was.
     moved: (PadState, std::time::Instant),
     /// Profile awaiting a second Delete click, and when the first one happened.
@@ -530,6 +541,7 @@ impl HomeView {
             saving_profile: false,
             update_checked: false,
             update_url: None,
+            manual_update: ManualUpdate::Idle,
             moved: (PadState::default(), std::time::Instant::now()),
             confirm_delete: None,
             feedback_seen: None,

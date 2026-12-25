@@ -54,6 +54,8 @@ chmod +x padbridge-1.0.4-linux-x86_64
 
 Build instructions for Linux are in `linux-port/README.md`.
 
+Settings has a **Check for updates** button at the bottom of System & Startup. Update checks look at this repository and follow GitHub redirects to the latest release.
+
 ## Code layout
 
 Windows 1.0.4 source is at the root of this repository.
@@ -61,6 +63,9 @@ Windows 1.0.4 source is at the root of this repository.
   main.rs         window, tray behaviour, controller drawing
   bridge.rs       controller input, virtual controller, settings files
   home_view.rs    app shell and shared controls
+  home_view/      one file per page
   ps4-to-xbox.exe Windows program
 
 Linux 1.0.4 source is in `linux-port/`, including the Linux-only files `virtual_pad.rs`, `hide_linux.rs`, `platform.rs`, `linux_tray.rs`, and `linux/70-padbridge.rules`.
+
+Windows 1.0.5 HidHide-only source is in `windows-1.0.5/`.
