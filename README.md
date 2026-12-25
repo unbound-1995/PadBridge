@@ -2,8 +2,8 @@
 
 PadBridge reads a PS4 DualShock 4 and presents a virtual Xbox 360 controller.
 
-- **Windows:** needs the ViGEmBus driver. The Windows program is `PadBridge.exe` on the [v1.0.4 release](https://github.com/unbound-1995/PadBridge/releases/tag/v1.0.4).
-- **Linux:** the Linux 1.0.4 program is `padbridge-1.0.4-linux-x86_64` on that same release. Its source is in [`linux-port/`](linux-port/).
+- **Windows:** needs the ViGEmBus driver. The current Windows program is `PadBridge.exe` on the [v1.0.5 release](https://github.com/unbound-1995/PadBridge/releases/tag/v1.0.5). The earlier 1.0.4 Windows program remains on the [v1.0.4 release](https://github.com/unbound-1995/PadBridge/releases/tag/v1.0.4).
+- **Linux:** the Linux 1.0.4 program is `padbridge-1.0.4-linux-x86_64` on the [v1.0.4 release](https://github.com/unbound-1995/PadBridge/releases/tag/v1.0.4). Its source is in [`linux-port/`](linux-port/).
 
 ## If a game gets double input on Windows
 
@@ -11,7 +11,7 @@ Double input means the game sees both the DualShock 4 and the virtual Xbox 360 c
 
 1. Install HidHide from https://github.com/nefarius/HidHide/releases/latest and restart Windows if the installer asks.
 2. Open PadBridge.
-3. In Settings, turn on **Hide PS4 controller from games**. In 1.0.4 this is off until you turn it on.
+3. In Settings, turn on **Hide PS4 controller from games**. In 1.0.4 this is off until you turn it on. In 1.0.5 it is on by default.
 4. Start the bridge, so the virtual Xbox 360 controller is running.
 5. While the bridge is running, PadBridge adds itself to HidHide's allowed apps, adds the DualShock 4 to HidHide's hidden devices, and turns HidHide's hiding on. You do not need to set those up by hand.
 6. Restart the game, and Steam if it is open, so they look for controllers again.
