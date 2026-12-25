@@ -35,4 +35,6 @@ Code layout:
   main.rs         window, tray behaviour, controller drawing
   bridge.rs       controller input, virtual controller, settings files
   home_view.rs    app shell and shared controls
+  home_view/      one file per page
   linux-port/     Linux 1.0.4 source
+  windows-1.0.5/  Windows 1.0.5 HidHide-only source
